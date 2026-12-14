@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("admin_users")
+}
+
+model Artist {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  bio       String?
+  imageUrl  String?  @map("image_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  songs    Song[]
+  channels Channel[]
+
+  @@map("artists")
+}
+
+model Channel {
+  id                 Int       @id @default(autoincrement())
+  youtubeChannelId   String    @unique @map("youtube_channel_id")
+  title              String?
+  artistId           Int?      @map("artist_id")
+  defaultLanguage    String    @default("Amharic") @map("default_language")
+  uploadsPlaylistId  String?   @map("uploads_playlist_id")
+  lastSyncedAt       DateTime? @map("last_synced_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  artist Artist? @relation(fields: [artistId], references: [id])
+  songs  Song[]
+
+  @@map("channels")
+}
+
+model Song {
+  id             Int       @id @default(autoincrement())
+  title          String
+  artistId       Int?      @map("artist_id")
+  channelId      Int?      @map("channel_id")
+  youtubeVideoId String    @unique @map("youtube_video_id")
+  thumbnailUrl   String?   @map("thumbnail_url")
+  publishedAt    DateTime? @map("published_at")
+  language       String    @default("Amharic")
+  status         String    @default("pending")
+  latestViews    BigInt    @default(0) @map("latest_views")
+  latestLikes    BigInt    @default(0) @map("latest_likes")
+  latestComments BigInt    @default(0) @map("latest_comments")
+  statsUpdatedAt DateTime? @map("stats_updated_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  artist        Artist?        @relation(fields: [artistId], references: [id])
+  channel       Channel?       @relation(fields: [channelId], references: [id])
+  snapshots     ViewSnapshot[]
+  chartEntries  ChartHistory[]
+
+  @@map("songs")
+}
+
+model ViewSnapshot {
+  id         BigInt   @id @default(autoincrement())
+  songId     Int      @map("song_id")
+  views      BigInt
+  likes      BigInt   @default(0)
+  comments   BigInt   @default(0)
+  capturedAt DateTime @default(now()) @map("captured_at")
+
+  song Song @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@index([songId, capturedAt(sort: Desc)])
+  @@map("view_snapshots")
+}
+
+model WeeklyChart {
+  id          Int      @id @default(autoincrement())
+  weekStart   DateTime @unique @map("week_start") @db.Date
+  weekEnd     DateTime @map("week_end") @db.Date
+  generatedAt DateTime @default(now()) @map("generated_at")
+
+  entries ChartHistory[]
+
+  @@map("weekly_charts")
+}
+
+model ChartHistory {
+  id            Int     @id @default(autoincrement())
+  chartId       Int     @map("chart_id")
+  songId        Int     @map("song_id")
+  rank          Int
+  previousRank  Int?    @map("previous_rank")
+  weeklyViews   BigInt  @map("weekly_views")
+  lifetimeViews BigInt  @map("lifetime_views")
+  movement      String
+  peakRank      Int     @map("peak_rank")
+  weeksOnChart  Int     @map("weeks_on_chart")
+
+  chart WeeklyChart @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  song  Song        @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@unique([chartId, rank])
+  @@unique([chartId, songId])
+  @@index([songId])
+  @@map("chart_history")
+}

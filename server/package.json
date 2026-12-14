@@ -1,0 +1,35 @@
+{
+  "name": "ethiopian-top-10-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.11"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "migrate": "node src/scripts/migrate.js",
+    "seed": "node src/scripts/seed.js",
+    "seed:demo": "node src/scripts/seedDemo.js",
+    "seed:demo:clear": "node src/scripts/seedDemo.js --clear"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@supabase/server": "^1.10.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "luxon": "^3.5.0",
+    "node-cron": "^3.0.3",
+    "pg": "^8.12.0",
+    "prisma": "^5.22.0",
+    "zod": "^3.23.8"
+  }
+}
